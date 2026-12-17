@@ -1,12 +1,14 @@
-# Takip
+# Peekaboo
 
 🇬🇧 **English** · 🇹🇷 [Türkçe](README.tr.md)
+
+*Peekaboo — I see you.*
 
 **A webcam on two servos that finds a target, follows it, and locks on.**
 Built with an Arduino Uno R3, two SG90 servos, a laser module and a breadboard. The PC does the
 computer vision; the Arduino moves the servos.
 
-![Takip following a target and locking on](docs/demo.gif)
+![Peekaboo following a target and locking on](docs/demo.gif)
 
 <sub>The demo is the real app driven by a simulated camera (`python tools/make_demo.py`).</sub>
 
@@ -71,8 +73,8 @@ computer vision; the Arduino moves the servos.
 **2. Run the app** (Python 3.10 or newer)
 
 ```
-git clone https://github.com/MetehanDemirel/takip.git
-cd takip
+git clone https://github.com/MetehanDemirel/peekaboo.git
+cd peekaboo
 pip install -r requirements.txt
 python run.py
 ```

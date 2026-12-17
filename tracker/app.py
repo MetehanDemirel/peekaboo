@@ -63,7 +63,7 @@ class MainWindow(QMainWindow):
         self._push_engine_params()
         self.controller = TrackController(self.cfg)
 
-        self.setWindowTitle("Takip")
+        self.setWindowTitle("Peekaboo")
         self.resize(1400, 860)
 
         self.save_timer = QTimer(self, singleShot=True, interval=600)
@@ -109,7 +109,7 @@ class MainWindow(QMainWindow):
         header = QFrame(objectName="HeaderBar")
         hl = QHBoxLayout(header)
         hl.setContentsMargins(0, 0, 8, 0)
-        hl.addWidget(QLabel("Takip", objectName="Title"))
+        hl.addWidget(QLabel("Peekaboo", objectName="Title"))
         self.hdr_state = QLabel("")
         hl.addWidget(self.hdr_state)
         hl.addStretch()

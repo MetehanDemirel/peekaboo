@@ -1,4 +1,4 @@
-// Standalone hardware test for the Takip mount. Does NOT need the PC app.
+// Standalone hardware test for the Peekaboo mount. Does NOT need the PC app.
 // Upload, then open Serial Monitor at 115200 baud (line ending: Newline).
 //
 // On boot it runs a self-test once:

@@ -1,12 +1,14 @@
-# Takip
+# Peekaboo
 
 🇬🇧 [English](README.md) · 🇹🇷 **Türkçe**
+
+*Peekaboo — seni görüyorum.*
 
 **İki servo üzerinde duran, hedefi bulan, takip eden ve kilitlenen bir web kamerası.**
 Arduino Uno R3, iki SG90 servo, bir lazer modülü ve bir breadboard ile yapıldı. Görüntü işlemeyi
 bilgisayar yapar, servoları Arduino hareket ettirir.
 
-![Takip bir hedefi izliyor ve kilitleniyor](docs/demo.gif)
+![Peekaboo bir hedefi izliyor ve kilitleniyor](docs/demo.gif)
 
 <sub>Demo, gerçek uygulamanın simüle edilmiş bir kamerayla çalıştırılmasıdır (`python tools/make_demo.py`).</sub>
 
@@ -70,8 +72,8 @@ bilgisayar yapar, servoları Arduino hareket ettirir.
 **2. Uygulamayı çalıştır** (Python 3.10 veya üstü)
 
 ```
-git clone https://github.com/MetehanDemirel/takip.git
-cd takip
+git clone https://github.com/MetehanDemirel/peekaboo.git
+cd peekaboo
 pip install -r requirements.txt
 python run.py
 ```
