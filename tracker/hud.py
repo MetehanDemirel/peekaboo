@@ -13,6 +13,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal, QTimer
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
+from .i18n import tr
 from .theme import ACCENT, LOCK, WARN
 
 DRAG_THRESHOLD = 6  # px before a press counts as a drag
@@ -160,7 +161,7 @@ class HudView(QWidget):
         if self.image is not None:
             p.drawImage(r, self.image)
         else:
-            self._text(p, r.center().x(), r.center().y(), "No camera", QColor("#777"),
+            self._text(p, r.center().x(), r.center().y(), tr("No camera"), QColor("#777"),
                        Qt.AlignmentFlag.AlignHCenter)
 
         if not (self.hud_visible and hud["enabled"]):
@@ -260,35 +261,35 @@ class HudView(QWidget):
         lh = p.fontMetrics().height() * 1.6
         x, y = r.left() + 10, r.top() + 10
         mode = self.track.mode if self.track is not None else "OFF"
-        self._chip(p, x, y, f"{mode.title()} · {'following' if self.follow else 'not following'}",
+        self._chip(p, x, y, tr(f"{mode.title()} · {'following' if self.follow else 'not following'}"),
                    QColor("#ddd"))
         if self.track is not None and self.track.info and mode != "OFF":
-            self._chip(p, x, y + lh, self.track.info.capitalize(), QColor("#aaa"))
+            self._chip(p, x, y + lh, tr(self.track.info).capitalize(), QColor("#aaa"))
 
         xr = r.right() - 10
         right = f"{self.fps:.0f} fps"
         if self.link != "ONLINE":
-            right += f" · {self.link.lower()}"
+            right += f" · {tr(self.link.lower())}"
         self._chip(p, xr, y, right, QColor("#ddd"), Qt.AlignmentFlag.AlignRight)
         if self.laser_on or self.laser_armed:
-            self._chip(p, xr, y + lh, "laser on" if self.laser_on else "laser armed",
+            self._chip(p, xr, y + lh, tr("laser on" if self.laser_on else "laser armed"),
                        QColor(LOCK if self.laser_on else WARN), Qt.AlignmentFlag.AlignRight)
 
         yb = r.bottom() - 10 - p.fontMetrics().height() * 1.4
-        self._chip(p, x, yb, f"pan {self.pan:.0f}°  tilt {self.tilt:.0f}°", QColor("#ddd"))
+        self._chip(p, x, yb, f"{tr('pan')} {self.pan:.0f}°  {tr('tilt')} {self.tilt:.0f}°", QColor("#ddd"))
 
     def _draw_status(self, p, r, warn, lock):
         status = self.ctrl.status if self.ctrl is not None else "STANDBY"
         if self.calibrating:
-            text, col = f"Calibrating: {self.calibrating}", warn
+            text, col = tr(f"Calibrating: {self.calibrating}"), warn
         elif self.message:
-            text, col = self.message.capitalize(), QColor("#ddd")
+            text, col = tr(self.message).capitalize(), QColor("#ddd")
         elif self.click_mode == "aimpoint":
-            text, col = "Click the laser dot", warn
+            text, col = tr("Click the laser dot"), warn
         elif status == "LOCKED":
-            text, col = "Locked", lock
+            text, col = tr("Locked"), lock
         elif status in ("LOST", "PATROL", "SEARCHING"):
-            text, col = status.title(), warn
+            text, col = tr(status.title()), warn
         else:
             return
         yb = r.bottom() - 10 - p.fontMetrics().height() * 1.4

@@ -1,5 +1,6 @@
 """Render docs/demo.gif and the screenshots from the real app window, fed by a simulated
-camera (no hardware needed):  python tools/make_demo.py
+camera (no hardware needed):  python tools/make_demo.py      (python tools/make_demo.py tr
+renders only the Turkish screenshot)
 
 A wide panorama stands in for the room. The "camera" crops it at the current pan/tilt,
 a red ball moves around in it, and the real TrackController follows the ball.
@@ -55,6 +56,15 @@ def panorama():
 
 
 def main():
+    lang = sys.argv[1] if len(sys.argv) > 1 else "en"
+    load = config.load
+
+    def load_lang():
+        cfg = load()
+        cfg["ui"]["language"] = lang
+        return cfg
+
+    config.load = A.config.load = load_lang
     config.save = lambda cfg: None
     A.config.save = config.save
     A.available_ports = lambda: [("COM5", "USB-SERIAL CH340 (COM5)")]
@@ -121,7 +131,10 @@ def main():
         app.processEvents()
         frames.append(win.grab().toImage())
         if i == int(fps * 3.2):
-            win.grab().save(str(OUT / "screenshot.png"))
+            win.grab().save(str(OUT / ("screenshot.png" if lang == "en" else f"screenshot-{lang}.png")))
+            if lang != "en":
+                win.close()
+                return
 
     def to_pil(qimg):
         qimg = qimg.convertToFormat(QImage.Format.Format_RGB888)

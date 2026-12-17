@@ -1,6 +1,7 @@
 """Main window: video plus a control panel. The panel sits on the right in a wide window
 and below the video in a tall (portrait) one."""
 
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -20,6 +21,7 @@ from .calibration import AutoCalibration, LaserCalibration
 from .camera import CameraThread, available_cameras
 from .control import LOST_ACTIONS, TrackController
 from .hud import HudView
+from .i18n import LANGUAGES, language, set_language, tr, translate_tree
 from .serial_link import SerialLink, available_ports
 from .theme import ACCENT, LOCK, MUTED, STYLE, WARN
 from .vision import MODES, VisionEngine
@@ -43,6 +45,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.cfg = config.load()
+        set_language(self.cfg["ui"].get("language", "en"))
         m = self.cfg["mount"]
         self.pan, self.tilt = m["pan_center"], m["tilt_center"]
         self.manual_led = False
@@ -77,6 +80,7 @@ class MainWindow(QMainWindow):
         self.view.aimpoint_clicked.connect(self._on_aimpoint_click)
 
         self._build_ui()
+        translate_tree(self)
         self._set_advanced(self.cfg["ui"]["advanced"])
         self._bind_shortcuts()
         self.set_mode(self.cfg["track"]["mode"], quiet=True)
@@ -111,6 +115,13 @@ class MainWindow(QMainWindow):
         hl.addStretch()
         self.hdr_link = QLabel("")
         hl.addWidget(self.hdr_link)
+        self.lang_box = QComboBox()
+        self.lang_box.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        for code, name in LANGUAGES.items():
+            self.lang_box.addItem(name, code)
+        self.lang_box.setCurrentIndex(self.lang_box.findData(language()))
+        self.lang_box.currentIndexChanged.connect(self._on_language)
+        hl.addWidget(self.lang_box)
         self.adv_check = QCheckBox("Advanced")
         self.adv_check.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.adv_check.setChecked(self.cfg["ui"]["advanced"])
@@ -318,9 +329,10 @@ class MainWindow(QMainWindow):
         g = QGroupBox("When the target is lost")
         f = QGridLayout(g)
         la = QComboBox()
-        la.addItems(LOST_ACTIONS)
-        la.setCurrentText(t["lost_action"] if t["lost_action"] in LOST_ACTIONS else "Last seen")
-        la.currentTextChanged.connect(lambda val: self._set_track("lost_action", val))
+        for a in LOST_ACTIONS:
+            la.addItem(tr(a), a)
+        la.setCurrentIndex(max(0, la.findData(t["lost_action"])))
+        la.currentIndexChanged.connect(lambda _: self._set_track("lost_action", la.currentData()))
         f.addWidget(QLabel("Go to"), 0, 0)
         f.addWidget(la, 0, 1, 1, 2)
         self.patrol_check = QCheckBox("Patrol when no target")
@@ -724,11 +736,11 @@ class MainWindow(QMainWindow):
         for b in (self.follow_btn, self.follow_btn_ops):
             b.blockSignals(True)
             b.setChecked(self.follow)
-            b.setText("Following" if self.follow else "Follow")
+            b.setText(tr("Following" if self.follow else "Follow"))
             b.blockSignals(False)
         self.arm_btn.blockSignals(True)
         self.arm_btn.setChecked(self.laser_armed)
-        self.arm_btn.setText("Laser armed" if self.laser_armed else "Arm laser")
+        self.arm_btn.setText(tr("Laser armed" if self.laser_armed else "Arm laser"))
         self.arm_btn.blockSignals(False)
         self.test_btn.blockSignals(True)
         self.test_btn.setChecked(self.laser_test)
@@ -764,7 +776,7 @@ class MainWindow(QMainWindow):
         self._set("track", "mode", mode)
         self.controller.reset()
         self.mode_buttons[mode].setChecked(True)
-        self.mode_help.setText(self.MODE_HELP[mode])
+        self.mode_help.setText(tr(self.MODE_HELP[mode]))
         if self.view.click_mode != "aimpoint":
             self.view.click_mode = "color" if mode == "COLOR" else "aim"
         if mode == "FACE" and (self.laser_armed or self.laser_test):
@@ -890,7 +902,7 @@ class MainWindow(QMainWindow):
         txt, col = self.PILL.get(status, self.PILL["STANDBY"])
         if status == "LOCKED" and self.laser_out:
             txt = "Locked · firing"
-        txt = f"● {txt}"
+        txt = f"● {tr(txt)}"
         if self.hdr_state.text() != txt:
             self.hdr_state.setText(txt)
             self.hdr_state.setStyleSheet(f"color:{col};")
@@ -928,8 +940,8 @@ class MainWindow(QMainWindow):
 
     def _update_patrol_label(self):
         pts = self.cfg["track"]["patrol_points"]
-        self.patrol_label.setText("Points: " + ", ".join(f"{p}°" for p in pts) if pts else
-                                  "No points: sweeps the whole pan range. Jog + ADD POINT to set stops.")
+        self.patrol_label.setText(tr("Points: " + ", ".join(f"{p}°" for p in pts)) if pts else tr(
+            "No points: sweeps the whole pan range. Jog and add points to set stops."))
 
     def _on_tilt_toggle(self, on):
         self._set("mount", "tilt_enabled", on)
@@ -986,7 +998,7 @@ class MainWindow(QMainWindow):
         self.calib = None
         self.view.calibrating = ""
         if not res:
-            self.cal_result.setText("FAILED - see log")
+            self.cal_result.setText(tr("FAILED - see log"))
             self.log("CAL: no changes applied")
             self._push_state()
             return
@@ -1105,7 +1117,17 @@ class MainWindow(QMainWindow):
         self.view.setFocus()
 
     def log(self, text):
-        self.log_box.appendPlainText(f"[{datetime.now():%H:%M:%S}] {text}")
+        self.log_box.appendPlainText(f"[{datetime.now():%H:%M:%S}] {tr(text)}")
+
+    def _on_language(self):
+        code = self.lang_box.currentData()
+        if code == language():
+            return
+        self._set("ui", "language", code)
+        config.save(self.cfg)
+        # Labels are set once when the window is built, so restart in the new language.
+        self.close()
+        subprocess.Popen([sys.executable, *sys.argv], cwd=str(ROOT))
 
     # ================= serial =================
     def refresh_ports(self):
@@ -1134,12 +1156,12 @@ class MainWindow(QMainWindow):
     def _on_link_state(self, state):
         self.view.link = state
         online = state in ("ONLINE", "CONNECTING")
-        self.connect_btn.setText("Disconnect" if online else "Connect")
+        self.connect_btn.setText(tr("Disconnect" if online else "Connect"))
         self.connect_btn.setProperty("online", state == "ONLINE")
         self.connect_btn.style().unpolish(self.connect_btn)
         self.connect_btn.style().polish(self.connect_btn)
         col = {"ONLINE": MUTED, "CONNECTING": WARN}.get(state, LOCK)
-        self.hdr_link.setText(f"Board {state.lower()}")
+        self.hdr_link.setText(tr(f"Board {state.lower()}"))
         self.hdr_link.setStyleSheet(f"color:{col}; padding-right:12px;")
         if state == "ONLINE":
             self._push_state()

@@ -19,7 +19,7 @@ ACTIONS = {
     "aim_target": "Aim at target",
     "clear_target": "Clear target",
     "snapshot": "Snapshot",
-    "toggle_hud": "Show / hide HUD",
+    "toggle_hud": "Show / hide overlay",
     "fullscreen": "Fullscreen video",
     "connect": "Connect / disconnect",
     "follow": "Auto-follow on / off",
@@ -76,7 +76,7 @@ DEFAULTS = {
         "laser_on_lock": True,   # laser fires automatically while LOCKED (when armed)
         "laser_armed_on_start": True,
     },
-    "ui": {"advanced": False},
+    "ui": {"advanced": False, "language": "en"},
     "calib": {"aim_x": 0.5, "aim_y": 0.5},
     "keys": {
         "pan_left": "Left",
