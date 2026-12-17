@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# per-machine settings and captures (the app recreates config.json with defaults)
+config.json
+snapshots/
+
+# local copy of the WCH driver (not ours to redistribute)
+ch 340/
