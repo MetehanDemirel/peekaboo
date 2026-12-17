@@ -1,5 +1,7 @@
 # Takip
 
+🇬🇧 **English** · 🇹🇷 [Türkçe](README.tr.md)
+
 **A webcam on two servos that finds a target, follows it, and locks on.**
 Built with an Arduino Uno R3, two SG90 servos, a laser module and a breadboard. The PC does the
 computer vision; the Arduino moves the servos.
@@ -19,6 +21,7 @@ computer vision; the Arduino moves the servos.
 - **Laser on lock**, with an arm/safe switch, an Esc kill key and a firmware watchdog.
 - **Patrol** and "go to last seen" when the target is lost.
 - **Wide or tall windows:** the controls move below the video on a portrait screen.
+- **English and Turkish:** switch the language from the header.
 
 <p align="center">
   <img src="docs/screenshot.png" width="68%" alt="Main window">
@@ -130,6 +133,7 @@ Webcam ─► vision.py ─► control.py ─► serial_link.py ══USB══�
 | `tracker/control.py` | Follow loop, lock logic, lost-target handling |
 | `tracker/calibration.py` | Auto field-of-view and laser aim point |
 | `tracker/app.py`, `hud.py`, `theme.py` | Window, video overlay, styling |
+| `tracker/i18n.py` | English / Turkish UI text |
 | `tools/make_demo.py` | Renders the demo GIF and screenshots |
 
 ## Troubleshooting
