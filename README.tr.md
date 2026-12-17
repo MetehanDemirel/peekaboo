@@ -71,6 +71,8 @@ bilgisayar yapar, servoları Arduino hareket ettirir.
 
 **2. Uygulamayı çalıştır** (Python 3.10 veya üstü)
 
+En kolayı: [Releases](https://github.com/MetehanDemirel/peekaboo/releases/latest) sayfasından zip'i indir, aç ve **`start.bat`**'a çift tıkla. Eksik olanları kurar ve uygulamayı başlatır. Ya da terminalden:
+
 ```
 git clone https://github.com/MetehanDemirel/peekaboo.git
 cd peekaboo

@@ -72,6 +72,8 @@ computer vision; the Arduino moves the servos.
 
 **2. Run the app** (Python 3.10 or newer)
 
+Easiest: download the zip from [Releases](https://github.com/MetehanDemirel/peekaboo/releases/latest), unzip it, and double-click **`start.bat`**. It installs what is missing and starts the app. Or from a terminal:
+
 ```
 git clone https://github.com/MetehanDemirel/peekaboo.git
 cd peekaboo
